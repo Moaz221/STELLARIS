@@ -59,9 +59,9 @@ fun QuickManageCard(version: Int, onChanged: () -> Unit) {
     ) {
         Text(loc("Quick add and edit", "إضافة وتعديل سريع"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = p.textPrimary)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { text = ""; dId = null; dKind = Kind.QUESTION }) { Text("+ " + loc("Question", "سؤال"), color = p.accent, fontSize = 12.sp) }
-            OutlinedButton(onClick = { text = ""; dId = null; rType = RecordType.LAB; rStatus = RecordStatus.PENDING; dKind = Kind.RECORD }) { Text("+ " + loc("Record", "سجل"), color = p.accent, fontSize = 12.sp) }
-            OutlinedButton(onClick = { text = ""; dId = null; level = 2; dKind = Kind.SYMPTOM }) { Text("+ " + loc("Symptom", "عرض"), color = p.accent, fontSize = 12.sp) }
+            OutlinedButton(modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp), onClick = { text = ""; dId = null; dKind = Kind.QUESTION }) { Text("+ " + loc("Question", "سؤال"), color = p.accent, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+            OutlinedButton(modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp), onClick = { text = ""; dId = null; rType = RecordType.LAB; rStatus = RecordStatus.PENDING; dKind = Kind.RECORD }) { Text("+ " + loc("Record", "سجل"), color = p.accent, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+            OutlinedButton(modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp), onClick = { text = ""; dId = null; level = 2; dKind = Kind.SYMPTOM }) { Text("+ " + loc("Symptom", "عرض"), color = p.accent, fontSize = 12.sp, maxLines = 1, softWrap = false) }
         }
         @Composable
         fun rowFor(label: String, onEdit: () -> Unit, onDelete: () -> Unit) {
