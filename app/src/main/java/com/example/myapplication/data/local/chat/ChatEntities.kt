@@ -38,7 +38,9 @@ data class MessageEntity(
     val text: String,
     val isUser: Boolean,
     val timestamp: Long,
-    val isEmergency: Boolean
+    val isEmergency: Boolean,
+    /** JSON list of sources (title, url) for AI answers, null if none. */
+    val sourcesJson: String? = null
 )
 
 /** اللي بتعرضه شاشة الـ History لكل محادثة. */

@@ -39,9 +39,13 @@ sealed class NetworkResult<out T> {
 }
 
 // ده الموديل اللي بتستلمه الشاشة، مش شكل JSON المطلوب من السيرفر.
+@kotlinx.serialization.Serializable
+data class ChatSourceRef(val title: String? = null, val url: String? = null, val snippet: String? = null)
+
 data class AssistantChatReply(
     val answer: String,
-    val conversationId: String? = null
+    val conversationId: String? = null,
+    val sources: List<ChatSourceRef> = emptyList()
 ) {
     // للتوافق مع النسخة القديمة من الـ ViewModel اللي بتقرأ data.response.
     val response: String
@@ -121,13 +125,25 @@ class AssistantRepositoryImpl(
 
             return AssistantChatReply(
                 answer = answer,
-                conversationId = body["conversation_id"].textOrNull()
+                conversationId = body["conversation_id"].textOrNull(),
+                sources = parseSources(body["sources"])
             )
         }
 
         // يدعم كمان JSON string لو السيرفر بيرجع "نص الرد" مباشرة.
         val answer = body.textOrNull() ?: return null
         return AssistantChatReply(answer = answer)
+    }
+
+    /** Only http/https links are kept; anything else (javascript:, file:, ...) is dropped. */
+    private fun parseSources(el: JsonElement?): List<ChatSourceRef> {
+        val arr = el as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+        return arr.mapNotNull { item ->
+            val o = item as? JsonObject ?: return@mapNotNull null
+            val url = o["url"].textOrNull()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+                ?: return@mapNotNull null
+            ChatSourceRef(title = o["title"].textOrNull(), url = url, snippet = o["snippet"].textOrNull())
+        }.distinctBy { it.url }.take(3)
     }
 
     private fun JsonElement?.textOrNull(): String? {

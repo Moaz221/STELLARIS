@@ -34,7 +34,8 @@ data class ChatMessage(
     val isUser: Boolean,
     /** epoch millis. التنسيق بيتم في الـ UI حسب لغة التطبيق. */
     val timestamp: Long,
-    val isEmergency: Boolean = false
+    val isEmergency: Boolean = false,
+    val sources: List<com.example.myapplication.data.assistant.ChatSourceRef> = emptyList()
 )
 
 /** أخطاء بدل الـ strings الجاهزة، والـ UI هو اللي بيترجمها. */
@@ -130,7 +131,7 @@ class AssistantViewModel(
             try {
                 when (val result = assistantRepository.sendMessage(prompt, serverConversationId)) {
                     is NetworkResult.Success -> {
-                        reply = newMessage(text = result.data.response, isUser = false)
+                        reply = newMessage(text = result.data.response, isUser = false).copy(sources = result.data.sources)
                         newServerId = result.data.conversationId
                     }
 
@@ -302,7 +303,11 @@ private fun ChatMessage.toEntity(conversationId: String) = MessageEntity(
     text = text,
     isUser = isUser,
     timestamp = timestamp,
-    isEmergency = isEmergency
+    isEmergency = isEmergency,
+    sourcesJson = if (sources.isEmpty()) null else
+        kotlinx.serialization.json.Json.encodeToString(
+            kotlinx.serialization.builtins.ListSerializer(com.example.myapplication.data.assistant.ChatSourceRef.serializer()), sources
+        )
 )
 
 private fun MessageEntity.toChatMessage() = ChatMessage(
@@ -310,5 +315,12 @@ private fun MessageEntity.toChatMessage() = ChatMessage(
     text = text,
     isUser = isUser,
     timestamp = timestamp,
-    isEmergency = isEmergency
+    isEmergency = isEmergency,
+    sources = sourcesJson?.let {
+        runCatching {
+            kotlinx.serialization.json.Json.decodeFromString(
+                kotlinx.serialization.builtins.ListSerializer(com.example.myapplication.data.assistant.ChatSourceRef.serializer()), it
+            )
+        }.getOrNull()
+    } ?: emptyList()
 )

@@ -71,6 +71,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.QuestionAnswer
@@ -82,6 +83,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -910,9 +912,56 @@ private fun AiBubble(message: ChatMessage, typewriter: Boolean) {
                         modifier = Modifier.padding(start = 6.dp)
                     )
                     CopyButton(text = displayText)
+                    if (message.sources.isNotEmpty()) SourcesButton(message.sources)
                 }
             }
         }
+    }
+}
+
+/** Small "sources" icon under an AI answer. Only shown when the server returned at least one link. */
+@Composable
+private fun SourcesButton(sources: List<com.example.myapplication.data.assistant.ChatSourceRef>) {
+    val colors = MaterialTheme.colorScheme
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick = { open = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+        Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(16.dp), tint = colors.primary)
+        Spacer(Modifier.width(4.dp))
+        Text(com.example.myapplication.core.ui.loc("Sources", "المصادر") + " (${sources.size})", fontSize = 11.sp, color = colors.primary)
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(com.example.myapplication.core.ui.loc("Sources", "المصادر")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    sources.forEach { s ->
+                        TextButton(onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(s.url))
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        }) {
+                            Text(
+                                (s.title?.takeIf { it.isNotBlank() } ?: android.net.Uri.parse(s.url).host ?: s.url.orEmpty()),
+                                color = colors.primary
+                            )
+                        }
+                    }
+                    Text(
+                        com.example.myapplication.core.ui.loc(
+                            "Links open in your browser. The assistant is not a doctor.",
+                            "الروابط بتفتح في المتصفح. المساعد مش دكتور."
+                        ),
+                        fontSize = 11.sp, color = colors.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(com.example.myapplication.core.ui.loc("Close", "إغلاق")) } }
+        )
     }
 }
 
