@@ -38,6 +38,9 @@ data class ChatMessage(
     val sources: List<com.example.myapplication.data.assistant.ChatSourceRef> = emptyList()
 )
 
+const val MAX_USER_MESSAGES = 20
+const val CONTEXT_MESSAGES = 10
+
 /** أخطاء بدل الـ strings الجاهزة، والـ UI هو اللي بيترجمها. */
 sealed interface ChatError {
     data class Server(val code: String, val message: String) : ChatError
@@ -75,6 +78,7 @@ class AssistantViewModel(
         val clean = text.trim()
         val state = _uiState.value
         if (clean.isEmpty() || state.isLoading || state.isRestoring) return
+        if (state.messages.count { it.isUser } >= MAX_USER_MESSAGES) return
 
         val conversationId = state.conversationId
         val userMessage = newMessage(text = clean, isUser = true)
@@ -102,7 +106,7 @@ class AssistantViewModel(
             it.copy(messages = it.messages + userMessage, isLoading = true, error = null)
         }
         persist(conversationId, listOf(userMessage))
-        requestReply(conversationId, clean, state.serverConversationId)
+        requestReply(conversationId, clean, state.serverConversationId, historyFor(state.messages))
     }
 
     /**
@@ -115,13 +119,14 @@ class AssistantViewModel(
         val lastUserMessage = state.messages.lastOrNull()?.takeIf { it.isUser } ?: return
 
         _uiState.update { it.copy(isLoading = true, error = null) }
-        requestReply(state.conversationId, lastUserMessage.text, state.serverConversationId)
+        requestReply(state.conversationId, lastUserMessage.text, state.serverConversationId, historyFor(state.messages.dropLast(1)))
     }
 
     private fun requestReply(
         conversationId: String,
         prompt: String,
-        serverConversationId: String?
+        serverConversationId: String?,
+        history: List<Pair<String, String>> = emptyList()
     ) {
         val job = viewModelScope.launch {
             var reply: ChatMessage? = null
@@ -129,7 +134,7 @@ class AssistantViewModel(
             var error: ChatError? = null
 
             try {
-                when (val result = assistantRepository.sendMessage(prompt, serverConversationId)) {
+                when (val result = assistantRepository.sendMessage(prompt, serverConversationId, history)) {
                     is NetworkResult.Success -> {
                         reply = newMessage(text = result.data.response, isUser = false).copy(sources = result.data.sources)
                         newServerId = result.data.conversationId
@@ -184,6 +189,12 @@ class AssistantViewModel(
     }
 
     // ───────────────────────── المحادثات ─────────────────────────
+
+    /** Last [CONTEXT_MESSAGES] real messages (no emergency placeholders) sent as context. */
+    private fun historyFor(messages: List<ChatMessage>): List<Pair<String, String>> =
+        messages.filter { !it.isEmergency && it.text.isNotBlank() }
+            .takeLast(CONTEXT_MESSAGES)
+            .map { (if (it.isUser) "user" else "assistant") to it.text }
 
     fun startNewConversation() {
         loadJob?.cancel()

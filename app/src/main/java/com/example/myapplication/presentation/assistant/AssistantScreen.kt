@@ -91,6 +91,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.scale
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -151,7 +156,9 @@ private fun FailureKind.toMessageRes(): Int = when (this) {
 
 @Composable
 private fun ChatError.asText(): String = when (this) {
-    is ChatError.Server -> stringResource(R.string.chat_error_server, code, message)
+    is ChatError.Server -> if (code == "429")
+        com.example.myapplication.core.ui.loc("Too many messages too fast. Wait a minute and try again.", "رسائل كتير في وقت قصير. استنى دقيقة وجرّب تاني.")
+    else stringResource(R.string.chat_error_server, code, message)
     is ChatError.Network -> stringResource(kind.toMessageRes())
     ChatError.Interrupted -> stringResource(R.string.chat_error_interrupted)
 }
@@ -236,7 +243,8 @@ fun AssistantContent(
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 1 } }
-    val canSend = !isAiTyping && !isRestoring
+    val limitReached = messages.count { it.isUser } >= MAX_USER_MESSAGES
+    val canSend = !isAiTyping && !isRestoring && !limitReached
     val submit: (String) -> Unit = { text ->
         val clean = text.trim()
         if (clean.isNotEmpty() && canSend) {
@@ -318,13 +326,72 @@ fun AssistantContent(
             }
         }
 
-        ChatInputBar(
-            value = input,
-            onValueChange = onInputChange,
-            isBusy = isAiTyping,
-            canSend = canSend && input.isNotBlank(),
-            onSend = { submit(input) }
+        SourcesToggleRow()
+        if (limitReached) {
+            LimitReachedBar(onNewChat = onNewChat)
+        } else {
+            ChatInputBar(
+                value = input,
+                onValueChange = onInputChange,
+                isBusy = isAiTyping,
+                canSend = canSend && input.isNotBlank(),
+                onSend = { submit(input) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LimitReachedBar(onNewChat: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val newChatLabel = com.example.myapplication.core.ui.loc("New chat", "محادثة جديدة")
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier = Modifier.fillMaxWidth().padding(14.dp)
+    ) {
+        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                com.example.myapplication.core.ui.loc(
+                    "You reached the limit of $MAX_USER_MESSAGES messages in this chat. Start a new chat to continue.",
+                    "وصلت للحد الأقصى ($MAX_USER_MESSAGES رسالة) في المحادثة دي. ابدأ محادثة جديدة عشان تكمّل."
+                ),
+                color = colors.onSurface, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(Modifier.height(10.dp))
+            Button(onClick = onNewChat) { Text(newChatLabel) }
+        }
+    }
+}
+
+/** User choice: show RAG sources under answers. Saved on the device, on by default. */
+object SourcesPref {
+    var show by mutableStateOf(true)
+    fun load(context: android.content.Context) {
+        show = context.getSharedPreferences("stellaris_prefs", android.content.Context.MODE_PRIVATE).getBoolean("show_sources", true)
+    }
+    fun set(context: android.content.Context, v: Boolean) {
+        show = v
+        context.getSharedPreferences("stellaris_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("show_sources", v).apply()
+    }
+}
+
+@Composable
+private fun SourcesToggleRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    LaunchedEffect(Unit) { SourcesPref.load(context) }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            com.example.myapplication.core.ui.loc("Show sources", "إظهار المصادر"),
+            fontSize = 12.sp, color = colors.onSurfaceVariant
         )
+        Switch(checked = SourcesPref.show, onCheckedChange = { SourcesPref.set(context, it) }, modifier = Modifier.scale(0.8f))
     }
 }
 
@@ -912,7 +979,7 @@ private fun AiBubble(message: ChatMessage, typewriter: Boolean) {
                         modifier = Modifier.padding(start = 6.dp)
                     )
                     CopyButton(text = displayText)
-                    if (message.sources.isNotEmpty()) SourcesButton(message.sources)
+                    if (SourcesPref.show && message.sources.isNotEmpty()) SourcesButton(message.sources)
                 }
             }
         }
@@ -937,16 +1004,28 @@ private fun SourcesButton(sources: List<com.example.myapplication.data.assistant
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     sources.forEach { s ->
+                        if (s.imageUrl != null) {
+                            coil.compose.AsyncImage(
+                                model = s.imageUrl,
+                                contentDescription = s.title,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp)
+                            )
+                        }
+                        if (s.url == null) {
+                            Text(s.title ?: "", color = colors.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                            if (!s.snippet.isNullOrBlank()) Text(s.snippet, fontSize = 12.sp, color = colors.onSurfaceVariant)
+                            return@forEach
+                        }
                         TextButton(onClick = {
                             runCatching {
                                 context.startActivity(
-                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(s.url))
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(s.url!!))
                                         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                                 )
                             }
                         }) {
                             Text(
-                                (s.title?.takeIf { it.isNotBlank() } ?: android.net.Uri.parse(s.url).host ?: s.url.orEmpty()),
+                                (s.title?.takeIf { it.isNotBlank() } ?: android.net.Uri.parse(s.url!!).host ?: s.url.orEmpty()),
                                 color = colors.primary
                             )
                         }

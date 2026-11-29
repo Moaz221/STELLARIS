@@ -8,9 +8,13 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 
 @Serializable
+data class AssistantHistoryItem(val role: String, val content: String)
+
+@Serializable
 data class AssistantChatBody(
     val question: String,
-    val message: String? = null
+    val message: String? = null,
+    val history: List<AssistantHistoryItem> = emptyList()
 )
 
 interface AssistantApiService {

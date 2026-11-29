@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 
-    private const val BASE_URL = "https://innotech-ai-backend-production.up.railway.app/"
+    private const val BASE_URL = "https://web-production-25d5bbe1.up.railway.app/"
 
     private val json = Json {
         ignoreUnknownKeys = true

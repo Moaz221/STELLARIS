@@ -40,7 +40,7 @@ sealed class NetworkResult<out T> {
 
 // ده الموديل اللي بتستلمه الشاشة، مش شكل JSON المطلوب من السيرفر.
 @kotlinx.serialization.Serializable
-data class ChatSourceRef(val title: String? = null, val url: String? = null, val snippet: String? = null)
+data class ChatSourceRef(val title: String? = null, val url: String? = null, val snippet: String? = null, val imageUrl: String? = null)
 
 data class AssistantChatReply(
     val answer: String,
@@ -56,7 +56,8 @@ interface AssistantRepository {
 
     suspend fun sendMessage(
         text: String,
-        conversationId: String? = null
+        conversationId: String? = null,
+        history: List<Pair<String, String>> = emptyList()
     ): NetworkResult<AssistantChatReply>
 }
 
@@ -67,7 +68,8 @@ class AssistantRepositoryImpl(
 
     override suspend fun sendMessage(
         text: String,
-        conversationId: String?
+        conversationId: String?,
+        history: List<Pair<String, String>>
     ): NetworkResult<AssistantChatReply> {
         val question = text.trim()
 
@@ -79,7 +81,11 @@ class AssistantRepositoryImpl(
             // بنحتفظ بـ conversationId في توقيع الدالة للتوافق مع الشاشة.
             // ما بنبعتوش لأن عقد /chat المعروض مش موثّق فيه الحقل ده.
             val httpResponse = apiService.sendMessage(
-                AssistantChatBody(question = question)
+                AssistantChatBody(
+                    question = question,
+                    message = question,
+                    history = history.takeLast(10).map { AssistantHistoryItem(it.first, it.second) }
+                )
             )
 
             if (!httpResponse.isSuccessful) {
@@ -140,10 +146,14 @@ class AssistantRepositoryImpl(
         val arr = el as? kotlinx.serialization.json.JsonArray ?: return emptyList()
         return arr.mapNotNull { item ->
             val o = item as? JsonObject ?: return@mapNotNull null
-            val url = o["url"].textOrNull()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
-                ?: return@mapNotNull null
-            ChatSourceRef(title = o["title"].textOrNull(), url = url, snippet = o["snippet"].textOrNull())
-        }.distinctBy { it.url }.take(3)
+            fun web(v: String?) = v?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+            val url = web(o["url"].textOrNull() ?: o["link"].textOrNull())
+            val image = web(o["image_url"].textOrNull() ?: o["image"].textOrNull() ?: o["thumbnail"].textOrNull())
+            val title = o["title"].textOrNull()
+            val snippet = o["snippet"].textOrNull()
+            if (title == null && snippet == null && url == null) return@mapNotNull null
+            ChatSourceRef(title = title, url = url, snippet = snippet, imageUrl = image)
+        }.distinctBy { it.url ?: it.title }.take(3)
     }
 
     private fun JsonElement?.textOrNull(): String? {
