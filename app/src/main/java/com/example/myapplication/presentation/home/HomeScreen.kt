@@ -877,31 +877,49 @@ private fun NextStepCard(
                     val py = h * (0.95f - 0.8f * ph)
                     drawCircle(neon.copy(alpha = (1f - ph) * 0.7f), radius = (1.5f + (i % 3)).dp.toPx(), center = Offset(px, py))
                 }
-                // lungs, scaled around the chest centre
+                // lungs: two smooth lobes, trachea and branching airways, scaled around the chest centre
                 withTransform({
-                    scale(breathe, breathe, Offset(w / 2, h * 0.56f))
+                    scale(breathe, breathe, Offset(w / 2, h * 0.58f))
                 }) {
-                    fun lung(mirror: Boolean): Path {
-                        fun x(v: Float) = if (mirror) w - v * w else v * w
-                        return Path().apply {
-                            moveTo(x(0.47f), h * 0.34f)
-                            cubicTo(x(0.30f), h * 0.32f, x(0.16f), h * 0.52f, x(0.18f), h * 0.68f)
-                            cubicTo(x(0.20f), h * 0.80f, x(0.40f), h * 0.80f, x(0.46f), h * 0.66f)
-                            close()
+                    fun pt(x: Float, y: Float, mirror: Boolean) = Offset((if (mirror) 1f - x else x) * w, y * h)
+                    fun lobe(m: Boolean): Path = Path().apply {
+                        val a = pt(0.46f, 0.30f, m); moveTo(a.x, a.y)
+                        val c = { x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float ->
+                            val p1 = pt(x1, y1, m); val p2 = pt(x2, y2, m); val p3 = pt(x3, y3, m)
+                            cubicTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y)
                         }
+                        c(0.30f, 0.26f, 0.12f, 0.42f, 0.10f, 0.64f)
+                        c(0.09f, 0.80f, 0.20f, 0.89f, 0.32f, 0.86f)
+                        c(0.42f, 0.84f, 0.47f, 0.76f, 0.47f, 0.62f)
+                        close()
                     }
-                    val stroke = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round)
-                    val fillA = 0.14f + 0.16f * lungPulse
-                    drawPath(lung(false), neon.copy(alpha = fillA)); drawPath(lung(true), neon.copy(alpha = fillA))
-                    drawPath(lung(false), neon, style = stroke); drawPath(lung(true), neon, style = stroke)
-                    val sw = 2.6.dp.toPx()
-                    drawLine(neon, Offset(w * 0.5f, h * 0.16f), Offset(w * 0.5f, h * 0.42f), strokeWidth = sw, cap = StrokeCap.Round)
-                    drawLine(neon, Offset(w * 0.5f, h * 0.42f), Offset(w * 0.39f, h * 0.52f), strokeWidth = sw * 0.8f, cap = StrokeCap.Round)
-                    drawLine(neon, Offset(w * 0.5f, h * 0.42f), Offset(w * 0.61f, h * 0.52f), strokeWidth = sw * 0.8f, cap = StrokeCap.Round)
-                    // small inner branches
+                    val fillA = 0.16f + 0.18f * lungPulse
+                    val body = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
                     for (m in listOf(false, true)) {
-                        val sx = if (m) -1f else 1f
-                        drawLine(neon.copy(alpha = 0.6f), Offset(w * (0.5f - 0.09f * sx), h * 0.52f), Offset(w * (0.5f - 0.17f * sx), h * 0.66f), strokeWidth = sw * 0.6f, cap = StrokeCap.Round)
+                        val path = lobe(m)
+                        drawPath(path, Brush.verticalGradient(listOf(neon.copy(alpha = fillA + 0.10f), neon.copy(alpha = fillA * 0.4f))))
+                        drawPath(path, neon, style = body)
+                    }
+                    val sw = 3.dp.toPx()
+                    drawLine(neon, Offset(w * 0.5f, h * 0.10f), Offset(w * 0.5f, h * 0.40f), strokeWidth = sw * 1.1f, cap = StrokeCap.Round)
+                    val tree = listOf(
+                        listOf(0.5f, 0.40f, 0.38f, 0.50f, 1f),
+                        listOf(0.38f, 0.50f, 0.25f, 0.56f, 0.8f),
+                        listOf(0.38f, 0.50f, 0.31f, 0.72f, 0.8f),
+                        listOf(0.25f, 0.56f, 0.17f, 0.52f, 0.6f),
+                        listOf(0.25f, 0.56f, 0.19f, 0.66f, 0.6f),
+                        listOf(0.31f, 0.72f, 0.24f, 0.80f, 0.6f)
+                    )
+                    for (m in listOf(false, true)) {
+                        tree.forEach { t ->
+                            drawLine(neon.copy(alpha = 0.9f), pt(t[0], t[1], m), pt(t[2], t[3], m), strokeWidth = sw * t[4], cap = StrokeCap.Round)
+                        }
+                        // glowing nodes at the airway tips, pulsing with the breath
+                        listOf(0.17f to 0.52f, 0.19f to 0.66f, 0.24f to 0.80f, 0.31f to 0.72f).forEach { (x, y) ->
+                            val c = pt(x, y, m)
+                            drawCircle(neon.copy(alpha = 0.25f * lungPulse), radius = 6.dp.toPx(), center = c)
+                            drawCircle(Color.White.copy(alpha = 0.55f + 0.4f * lungPulse), radius = 2.2.dp.toPx(), center = c)
+                        }
                     }
                 }
             }
