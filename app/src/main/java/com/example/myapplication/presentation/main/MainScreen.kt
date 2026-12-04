@@ -6,6 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -228,11 +230,17 @@ fun MainScreen(
                 val shareScope = androidx.compose.runtime.rememberCoroutineScope()
                 val shareContext = androidx.compose.ui.platform.LocalContext.current
                 Box(Modifier.fillMaxSize()) {
-                    OverlayContent(
-                        screen = activeOverlay,
-                        onBack = closeOverlay,
-                        onOpenOverlayFromInfo = openOverlay
-                    )
+                    // Keep overlay screens below the status bar (clock/battery). The assistant handles its own insets.
+                    Box(
+                        if (activeOverlay == OverlayScreen.ASSISTANT) Modifier.fillMaxSize()
+                        else Modifier.fillMaxSize().statusBarsPadding().consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                    ) {
+                        OverlayContent(
+                            screen = activeOverlay,
+                            onBack = closeOverlay,
+                            onOpenOverlayFromInfo = openOverlay
+                        )
+                    }
                     val kind = activeOverlay
                     if (kind == OverlayScreen.SYMPTOMS_TRACKER || kind == OverlayScreen.RISK_ASSESSMENT ||
                         kind == OverlayScreen.DOCTOR_QUESTIONS || kind == OverlayScreen.RECORDS

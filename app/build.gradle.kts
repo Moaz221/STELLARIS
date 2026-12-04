@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.myapplication"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "optimal-24"
+        versionCode = 25
+        versionName = "optimal-25"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
