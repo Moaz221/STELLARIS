@@ -437,6 +437,24 @@ private fun RoundIconButton(icon: ImageVector, description: String, enabled: Boo
     }
 }
 
+/** حالة الانتظار: بتتدرج من "يكتب الآن" لـ"بيفكر" لتنبيه إن السيرفر بيصحى، عشان المستخدم يحس إن فيه حركة. */
+@Composable
+private fun TypingStatusText() {
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            seconds++
+        }
+    }
+    val text = when {
+        seconds < 4 -> stringResource(R.string.assistant_status_typing)
+        seconds < 12 -> com.example.myapplication.core.ui.loc("Thinking...", "بيفكر...")
+        else -> com.example.myapplication.core.ui.loc("Waking the server, one moment", "السيرفر بيصحى، لحظة")
+    }
+    Text(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+}
+
 /** No app bar: transparent row with floating round buttons and a small animated robot. */
 @Composable
 private fun FloatingAssistantBar(
@@ -459,7 +477,7 @@ private fun FloatingAssistantBar(
                 AiAvatar(size = robotSize, pulsing = isAiTyping, thinking = isAiTyping)
                 if (isAiTyping) {
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.assistant_status_typing), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+                    TypingStatusText()
                 }
             }
         }

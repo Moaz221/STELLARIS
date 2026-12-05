@@ -238,7 +238,11 @@ fun MainScreen(
                         OverlayContent(
                             screen = activeOverlay,
                             onBack = closeOverlay,
-                            onOpenOverlayFromInfo = openOverlay
+                            onOpenOverlayFromInfo = openOverlay,
+                            onAskAssistant = { text ->
+                                ShareWithAi.pending = text
+                                openOverlay(OverlayScreen.ASSISTANT)
+                            }
                         )
                     }
                     val kind = activeOverlay
@@ -540,7 +544,8 @@ private fun MainTabContent(
 private fun OverlayContent(
     screen: OverlayScreen,
     onBack: () -> Unit,
-    onOpenOverlayFromInfo: (OverlayScreen) -> Unit = {}
+    onOpenOverlayFromInfo: (OverlayScreen) -> Unit = {},
+    onAskAssistant: (String) -> Unit = {}
 ) {
     when (screen) {
         OverlayScreen.VISION_LAB -> {
@@ -548,7 +553,7 @@ private fun OverlayContent(
         }
 
         OverlayScreen.RISK_ASSESSMENT -> {
-            RiskAssessmentScreen(onBack = onBack)
+            RiskAssessmentScreen(onBack = onBack, onAskAssistant = onAskAssistant)
         }
 
         OverlayScreen.DOCTOR_QUESTIONS -> {

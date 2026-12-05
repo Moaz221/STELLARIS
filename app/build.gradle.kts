@@ -15,14 +15,16 @@ android {
         applicationId = "com.example.myapplication"
         minSdk = 26
         targetSdk = 36
-        versionCode = 25
-        versionName = "optimal-25"
+        versionCode = 26
+        versionName = "optimal-26"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            // نفس مفتاح الـdebug اللي كل البيلدات بتتوقعه، عشان الـAPK يتركب على الجهاز
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

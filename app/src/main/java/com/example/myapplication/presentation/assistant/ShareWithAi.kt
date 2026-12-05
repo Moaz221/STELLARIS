@@ -49,6 +49,16 @@ object ShareWithAi {
         return HEAD + "Questions I want to ask my doctor:\n" + list.joinToString("\n") { "- ${it.text}" }
     }
 
+    /** Ready-to-send text for a risk result the user just computed, without re-reading storage. */
+    fun riskText(date: String, summary: String): String {
+        val ar = java.util.Locale.getDefault().language == "ar"
+        return if (ar) {
+            "بشاركك نتيجة تقييم مخاطر الرئة المحفوظة عندي في التطبيق ($date). أنا عارف إنك مساعد ذكي ومش دكتور، ساعدني أفهمها وأعرف أسأل دكتوري إيه.\n\n$summary"
+        } else {
+            HEAD + "My lung screening risk check (" + date + "):\n" + summary
+        }
+    }
+
     suspend fun risk(): String? {
         val list = AppStore.load("risk", com.example.myapplication.presentation.risk.RiskResult.serializer())
         val r = list.firstOrNull() ?: return null

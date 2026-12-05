@@ -74,6 +74,16 @@ class AssistantViewModel(
 
     // ───────────────────────── الإرسال ─────────────────────────
 
+    /**
+     * Ping خفيف للسيرفر لما الشات يفتح، عشان لو الخدمة كانت نايمة (cold start) تصحى قبل أول سؤال.
+     * مش بيبعت أي بيانات ومش بيأثر على أي حاجة لو فشل.
+     */
+    fun warmUp() {
+        viewModelScope.launch {
+            runCatching { assistantRepository.warmUp() }
+        }
+    }
+
     fun sendMessage(text: String) {
         val clean = text.trim()
         val state = _uiState.value

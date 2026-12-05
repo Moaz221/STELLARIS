@@ -161,7 +161,12 @@ fun MedicalRecordsScreen(
     if (uiState.showDetailSheet && uiState.selectedRecord != null) {
         RecordDetailSheet(
             record = uiState.selectedRecord!!,
-            onDismiss = { viewModel.closeRecordDetail() }
+            onDismiss = { viewModel.closeRecordDetail() },
+            onEdit = {
+                val rec = uiState.selectedRecord
+                viewModel.closeRecordDetail()
+                if (rec != null) viewModel.setEditingRecord(rec)
+            }
         )
     }
 }
@@ -665,7 +670,8 @@ private fun EmptyRecordsState(onAddRecord: () -> Unit) {
 @Composable
 private fun RecordDetailSheet(
     record: MedicalRecord,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onEdit: () -> Unit = {}
 ) {
     val p = homePalette()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -952,6 +958,20 @@ private fun RecordDetailSheet(
                             color = p.textSecondary
                         )
                     }
+                }
+            }
+
+            // Edit action
+            item {
+                Button(
+                    onClick = onEdit,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.records_edit), fontWeight = FontWeight.Bold)
                 }
             }
         }

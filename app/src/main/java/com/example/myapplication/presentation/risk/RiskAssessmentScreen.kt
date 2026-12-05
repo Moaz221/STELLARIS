@@ -41,7 +41,7 @@ private enum class Smoking { NEVER, FORMER, CURRENT }
 
 /** Four-step lung screening risk check. Educational only: it does not diagnose anything. */
 @Composable
-fun RiskAssessmentScreen(onBack: () -> Unit = {}) {
+fun RiskAssessmentScreen(onBack: () -> Unit = {}, onAskAssistant: (String) -> Unit = {}) {
     val p = homePalette()
     val ar = LocalConfiguration.current.locales[0].language == "ar"
     fun tr(en: String, arText: String) = if (ar) arText else en
@@ -146,6 +146,7 @@ fun RiskAssessmentScreen(onBack: () -> Unit = {}) {
         Column(
             Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
                 .padding(bottom = 72.dp),
@@ -179,10 +180,22 @@ fun RiskAssessmentScreen(onBack: () -> Unit = {}) {
                     tr("Educational only. This is not a diagnosis and does not replace a doctor.", "للتوعية فقط. ده مش تشخيص ومش بديل عن الدكتور."),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                LungCareButton(text = tr("Save result", "احفظ النتيجة"), onClick = {
-                    scope.launch { AppStore.save("risk", RiskResult.serializer(), listOf(r)); previous = r }
-                    onBack()
-                })
+                // النتيجة بتتحفظ أول ما تظهر، عشان تقدر تسأل المساعد عنها على طول من غير ما تخرج وتدخل تاني
+                LaunchedEffect(r) {
+                    AppStore.save("risk", RiskResult.serializer(), listOf(r))
+                    previous = r
+                }
+                LungCareButton(
+                    text = tr("Ask the assistant about this result", "اسأل المساعد عن النتيجة دي"),
+                    onClick = {
+                        scope.launch { AppStore.save("risk", RiskResult.serializer(), listOf(r)); previous = r }
+                        val text = com.example.myapplication.presentation.assistant.ShareWithAi.riskText(r.date, r.summary)
+                        onAskAssistant(text)
+                    }
+                )
+                OutlinedButton(onClick = { onBack() }, modifier = Modifier.fillMaxWidth()) {
+                    Text(tr("Done", "تم"))
+                }
                 OutlinedButton(onClick = { result = null; step = 0 }, modifier = Modifier.fillMaxWidth()) {
                     Text(tr("Start over", "ابدأ من الأول"))
                 }

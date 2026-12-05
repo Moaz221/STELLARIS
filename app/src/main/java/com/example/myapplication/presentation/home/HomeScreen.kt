@@ -238,7 +238,7 @@ fun HomeScreen(
                 start = 20.dp,
                 end = 20.dp,
                 top = 20.dp,
-                bottom = 100.dp
+                bottom = 24.dp
             ),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
@@ -1284,16 +1284,16 @@ private fun DailyTipCard(onReadMore: () -> Unit) {
         shape = RoundedCornerShape(22.dp)
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(
                             Brush.linearGradient(
@@ -1324,18 +1324,33 @@ private fun DailyTipCard(onReadMore: () -> Unit) {
             Text(
                 text = stringResource(R.string.home_tip_body),
                 fontSize = 13.sp,
-                lineHeight = 20.sp,
-                color = p.textSecondary
+                lineHeight = 19.sp,
+                color = p.textSecondary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
             )
 
-            TextButton(
-                onClick = onReadMore,
-                modifier = Modifier.align(Alignment.End)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.home_read_more),
-                    fontWeight = FontWeight.SemiBold,
-                    color = p.accent
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = p.accent,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onReadMore)
+                        .background(p.accent.copy(alpha = 0.10f))
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                )
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = p.accent,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
@@ -1358,9 +1373,11 @@ private fun SectionHeading(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            fontSize = 18.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
-            color = p.textPrimary
+            color = p.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
 
         if (actionText != null && onAction != null) {
@@ -1389,14 +1406,14 @@ private fun ArticleCard(
         onClick = onClick
     ) {
         Row(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
-                    .clip(RoundedCornerShape(17.dp))
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
                     .background(
                         Brush.linearGradient(
                             listOf(
@@ -1405,14 +1422,14 @@ private fun ArticleCard(
                             )
                         )
                     )
-                    .border(1.dp, p.borderBright.copy(alpha = 0.7f), RoundedCornerShape(17.dp)),
+                    .border(1.dp, p.borderBright.copy(alpha = 0.7f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = article.icon,
                     contentDescription = null,
                     tint = p.accent,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
@@ -1422,9 +1439,11 @@ private fun ArticleCard(
             ) {
                 Text(
                     text = article.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = p.textPrimary
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = p.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
@@ -1438,7 +1457,7 @@ private fun ArticleCard(
 
                 Text(
                     text = stringResource(R.string.home_read_article),
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = p.accent
                 )
@@ -1447,7 +1466,8 @@ private fun ArticleCard(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = p.textSecondary
+                tint = p.textSecondary.copy(alpha = 0.7f),
+                modifier = Modifier.size(18.dp)
             )
         }
     }

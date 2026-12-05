@@ -1,6 +1,8 @@
 package com.example.myapplication.presentation.auth.signup
 
 import com.example.myapplication.core.ui.loc
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +20,7 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -74,10 +77,9 @@ fun SignUpScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
+                .imePadding(),
         ) {
+            // سهم الرجوع ثابت فوق بره منطقة التمرير، عشان يفضل ظاهر لو الكيبورد فتح أو الصفحة اتحركت
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
@@ -87,7 +89,11 @@ fun SignUpScreen(
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.height(16.dp))
@@ -176,6 +182,27 @@ fun SignUpScreen(
                                 onError = viewModel::setError,
                             )
                         },
+                    )
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = com.example.myapplication.core.ui.loc("Already have an account? ", "عندك حساب بالفعل؟ "),
+                        color = TextSecondary,
+                        fontSize = 14.sp,
+                    )
+                    Text(
+                        text = com.example.myapplication.core.ui.loc("Sign in", "تسجيل الدخول"),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onBack() },
                     )
                 }
 

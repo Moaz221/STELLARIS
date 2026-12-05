@@ -38,6 +38,7 @@ fun AssistantFlow(onBack: () -> Unit) {
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         ShareWithAi.take()?.let { draft = it }
+        assistantViewModel.warmUp()
     }
 
     BackHandler(enabled = showHistory) { showHistory = false }

@@ -63,14 +63,14 @@ fun GlowBottomBar(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .padding(bottom = 8.dp)
-            .height(92.dp),
+            .height(96.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         // Floating translucent glass panel
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(68.dp)
+                .height(72.dp)
                 .clip(shape)
                 .background(
                     Brush.verticalGradient(
@@ -127,7 +127,7 @@ fun GlowBottomBar(
             ) {
                 Text(
                     text = stringResource(R.string.nav_ai_assistant),
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = 6.dp),
                     fontSize = 10.sp,
                     fontWeight = if (selectedIndex == 2) {
                         FontWeight.SemiBold
@@ -237,7 +237,7 @@ private fun BarItem(
 
         Text(
             text = label,
-            fontSize = 9.sp,
+            fontSize = 10.sp,
             lineHeight = 11.sp,
             fontWeight = if (selected) {
                 FontWeight.SemiBold

@@ -18,7 +18,7 @@ private fun t(en: String, a: String) = if (ar()) a else en
 
 val onboardingPages: List<OnboardingPage> get() = listOf(
     OnboardingPage(
-        lottieRes = 0,
+        lottieRes = R.raw.robot_wave,
         kicker = t("YOUR AI COMPANION", "رفيقك الذكي"),
         title = t("Meet STELLARIS", "تعرّف على STELLARIS"),
         description = t("An intelligent assistant for chest X-ray analysis — fast, precise, always with you.", "مساعد ذكي لتحليل أشعة الصدر، سريع ودقيق ومعاك دايمًا."),
@@ -32,7 +32,7 @@ val onboardingPages: List<OnboardingPage> get() = listOf(
         accentColor = StellarCyan
     ),
     OnboardingPage(
-        lottieRes = -1,
+        lottieRes = R.raw.robot_chat,
         kicker = t("MEDICAL CHATBOT", "المساعد الطبي"),
         title = t("Just Ask", "اسأل بس"),
         description = t("Chat with STELLARIS to understand your results in simple, clear words.", "اتكلم مع STELLARIS وافهم نتايجك بكلمات بسيطة وواضحة."),

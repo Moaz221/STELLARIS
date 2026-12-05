@@ -204,7 +204,7 @@
     <!-- Care Journey -->
     <string name="care_title">رحلتي العلاجية</string>
     <string name="care_subtitle">علاجك ومواعيدك وتذكيراتك في مكان واحد</string>
-    <string name="care_disclaimer">LungCare ينظّم معلوماتك — لا يُشخّص ولا يصف الدواء ولا يغني عن فريقك الطبي.</string>
+    <string name="care_disclaimer">STELLARIS ينظّم معلوماتك — لا يُشخّص ولا يصف الدواء ولا يغني عن فريقك الطبي.</string>
     <string name="demo_data_tag">بيانات تجريبية</string>
     <string name="patient_entered">من إدخالك</string>
     <string name="clinician_confirmed">مؤكد من الطبيب</string>
@@ -470,4 +470,5 @@
     <string name="widget_questions_desc">عدد أسئلة الدكتور المنتظرة</string>
     <string name="widget_tip_desc">نصيحة يومية لصحة الرئة</string>
     <string name="widget_emergency_desc">اختصار الطوارئ: بيفتح اختيار الاتصال</string>
+    <string name="records_edit">تعديل السجل</string>
 </resources>

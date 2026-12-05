@@ -283,7 +283,7 @@ private fun Content(
                         p,
                         onSideEffects = onOpenSideEffects,
                         onMeds = onOpenMedications,
-                        onAppointments = { nextAppointment?.let { onOpenAppointment(it.id) } },
+                        onAppointments = { onOpenAppointment(nextAppointment?.id ?: "") },
                         onQuestions = onOpenQuestions,
                         onRecords = onOpenRecords,
                         onEducation = onOpenEducation
@@ -454,7 +454,23 @@ private fun DiagnosisHero(p: LungCarePalette, diagnosis: DiagnosisInfo?, onOpen:
                 Text(diagnosis.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = p.textPrimary)
                 if (diagnosis.details.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(diagnosis.details, fontSize = 12.sp, color = p.textSecondary, lineHeight = 17.sp)
+                    // الكارت بيبقى قصير (سطرين)، والتفاصيل الكاملة تفتح لما تدوس
+                    Text(
+                        diagnosis.details,
+                        fontSize = 12.sp,
+                        color = p.textSecondary,
+                        lineHeight = 17.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Clip
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        com.example.myapplication.core.ui.loc("Show full details", "اعرض التفاصيل الكاملة"),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = p.primary,
+                        modifier = Modifier.clickable(onClick = onOpen)
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -617,7 +633,13 @@ private fun MedicationRow(p: LungCarePalette, med: Medication, onClick: () -> Un
         IconTile(p, Icons.Default.Medication, size = 40.dp)
         Column(Modifier.weight(1f)) {
             Text(med.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.textPrimary)
-            Text(med.instructions, fontSize = 11.sp, color = p.textSecondary)
+            Text(
+                med.instructions,
+                fontSize = 11.sp,
+                color = p.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Clip
+            )
             if (med.reminderTimes.isNotEmpty()) {
                 Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     med.reminderTimes.forEach { t ->

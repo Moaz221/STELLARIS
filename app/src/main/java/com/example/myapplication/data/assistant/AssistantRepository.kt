@@ -59,12 +59,25 @@ interface AssistantRepository {
         conversationId: String? = null,
         history: List<Pair<String, String>> = emptyList()
     ): NetworkResult<AssistantChatReply>
+
+    /** Ping خفيف عشان السيرفر يصحى قبل أول سؤال. مش بيبعت أي بيانات. */
+    suspend fun warmUp()
 }
 
 class AssistantRepositoryImpl(
     private val apiService: AssistantApiService =
         ApiClient.retrofit.create(AssistantApiService::class.java)
 ) : AssistantRepository {
+
+    override suspend fun warmUp() {
+        try {
+            apiService.health()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // الـwarm-up تحسين اختياري: أي فشل هنا يتجاهل بهدوء.
+        }
+    }
 
     override suspend fun sendMessage(
         text: String,
@@ -84,7 +97,10 @@ class AssistantRepositoryImpl(
                 AssistantChatBody(
                     question = question,
                     message = question,
-                    history = history.takeLast(10).map { AssistantHistoryItem(it.first, it.second) }
+                    // سياق أقصر = رد أسرع: آخر 6 رسائل بس، وكل رسالة مقصوصة عند 700 حرف
+                    history = history.takeLast(6).map {
+                        AssistantHistoryItem(it.first, it.second.take(700))
+                    }
                 )
             )
 
