@@ -27,6 +27,12 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         readTarget(intent)
+        // نضّف أيقونات الرحلة القديمة بأمان: من غير ما نعطّل الـalias اللي التطبيق فاتح بيه
+        runCatching {
+            val runningAlias = intent?.component?.className ?: componentName?.className
+            val savedJourney = getSharedPreferences("stellaris_prefs", MODE_PRIVATE).getString("journey", null)
+            com.example.myapplication.core.icon.AppIconSwitcher.apply(applicationContext, savedJourney, runningAlias)
+        }
     }
 
     override fun onStop() {

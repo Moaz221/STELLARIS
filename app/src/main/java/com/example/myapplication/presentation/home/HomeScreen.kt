@@ -194,7 +194,6 @@ fun HomeScreen(
         val saved = ctxForIcon.getSharedPreferences("stellaris_prefs", android.content.Context.MODE_PRIVATE).getString("journey", null)
         if (saved != null) {
             if (uiState.journeyType == null) runCatching { JourneyType.valueOf(saved) }.getOrNull()?.let { viewModel.selectJourney(it) }
-            com.example.myapplication.core.icon.AppIconSwitcher.apply(ctxForIcon, saved)
         }
     }
     var showNotifs by remember { mutableStateOf(false) }
@@ -261,7 +260,9 @@ fun HomeScreen(
                     onJourneySelected = {
                         viewModel.selectJourney(it)
                         ctxForIcon.getSharedPreferences("stellaris_prefs", android.content.Context.MODE_PRIVATE).edit().putString("journey", it.name).apply()
-                        com.example.myapplication.core.icon.AppIconSwitcher.apply(ctxForIcon, it.name)
+                        val running = (ctxForIcon as? android.app.Activity)?.componentName?.className
+                            ?: ctxForIcon.packageManager.getLaunchIntentForPackage(ctxForIcon.packageName)?.component?.className
+                        com.example.myapplication.core.icon.AppIconSwitcher.apply(ctxForIcon, it.name, running)
                     }
                 )
             }
