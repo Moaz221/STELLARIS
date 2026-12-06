@@ -5,11 +5,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 
 /**
- * Switches the launcher icon to match the health-journey status by enabling exactly one activity-alias.
+ * أيقونة التطبيق: بقت أيقونة واحدة ثابتة.
  *
- * مهم: ممنوع نعطّل الـalias اللي التطبيق فاتح بيه دلوقتي. لو عطّلناه، أندرويد بيقفل الـActivity
- * فورًا (التطبيق "بيقفل" في وش المستخدم). عشان كده بنسيب الـalias الحالي مفتوح وننضّفه أول
- * ما التطبيق يفتح تاني من الأيقونة الجديدة.
+ * قبل كده كنا بنبدّل أيقونة الـlauncher مع حالة المريض عن طريق activity-alias، وده كان بيعمل
+ * مشكلتين: كل تغيير حالة كان بيسيب أيقونة زيادة على الشاشة، وتعطيل الـalias اللي التطبيق شغال
+ * منه كان بيقفل التطبيق في وش المستخدم. عشان كده بقى فيه أيقونة واحدة بس، والكود هنا دوره
+ * إنه ينضّف أي أيقونات زيادة اتعملت قبل كده.
  */
 object AppIconSwitcher {
     private val aliases = mapOf(
@@ -20,26 +21,34 @@ object AppIconSwitcher {
     private const val DEFAULT = ".IconDefault"
     private const val PKG = "com.example.myapplication"
 
-    /** [keepEnabled] is the alias the app is currently running under; it is never disabled. */
-    fun apply(context: Context, journey: String?, keepEnabled: String? = null) {
+    /**
+     * Leaves exactly one enabled launcher entry.
+     *
+     * [runningAlias] is the component the app was launched from. It is never disabled while the
+     * app is running, because Android finishes the activity whose component gets disabled. If it
+     * is an old journey alias, the default icon is enabled next to it for this session only, and
+     * the old one disappears the next time the app is opened from the default icon.
+     */
+    fun cleanup(context: Context, runningAlias: String?) {
         try {
-            val target = aliases[journey] ?: DEFAULT
             val pm = context.packageManager
-            val all = aliases.values + DEFAULT
-            val keep = keepEnabled?.substringAfterLast('.')
+            val keep = runningAlias?.substringAfterLast('.')
+            val runningIsDefault = keep == null || keep == DEFAULT.substring(1)
 
-            // 1) enable the target first, so a launcher entry always exists
-            setState(pm, context, target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+            setState(pm, DEFAULT, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
 
-            // 2) disable the others, except the alias this process is running under
-            all.filter { it != target && it.substringAfterLast('.') != keep }.forEach { name ->
-                setState(pm, context, name, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+            aliases.values.forEach { alias ->
+                val aliasSimple = alias.substringAfterLast('.')
+                val shouldDisable = if (runningIsDefault) true else aliasSimple != keep
+                if (shouldDisable) {
+                    setState(pm, alias, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+                }
             }
         } catch (_: Exception) {
         }
     }
 
-    private fun setState(pm: PackageManager, context: Context, alias: String, state: Int) {
+    private fun setState(pm: PackageManager, alias: String, state: Int) {
         val cn = ComponentName(PKG, PKG + alias)
         if (pm.getComponentEnabledSetting(cn) != state) {
             pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP)

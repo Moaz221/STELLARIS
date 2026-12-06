@@ -260,9 +260,7 @@ fun HomeScreen(
                     onJourneySelected = {
                         viewModel.selectJourney(it)
                         ctxForIcon.getSharedPreferences("stellaris_prefs", android.content.Context.MODE_PRIVATE).edit().putString("journey", it.name).apply()
-                        val running = (ctxForIcon as? android.app.Activity)?.componentName?.className
-                            ?: ctxForIcon.packageManager.getLaunchIntentForPackage(ctxForIcon.packageName)?.component?.className
-                        com.example.myapplication.core.icon.AppIconSwitcher.apply(ctxForIcon, it.name, running)
+                        // تغيير الحالة مبيمسّش أيقونة التطبيق خلاص: أيقونة واحدة ثابتة
                     }
                 )
             }
